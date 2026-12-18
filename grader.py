@@ -80,9 +80,13 @@ def verify_solution(grid: Iterable[str], moves: str | None) -> Tuple[bool, str]:
 
 
 def main() -> None:
+    import sys
+    import play
+
     passed = 0
     total = len(LEVELS)
     total_moves = 0
+    results = []
 
     print("=" * 60)
     print("창고지기(Sokoban) 풀이기 자동 채점 결과")
@@ -94,7 +98,16 @@ def main() -> None:
             moves = solver.solve(lvl["map"])
         except Exception as exc:
             elapsed = time.perf_counter() - start
-            print(f"[FAIL] {lvl['name']:<26} | 예외 발생: {exc} ({elapsed:.3f}s)")
+            err_msg = f"예외 발생: {exc}"
+            print(f"[FAIL] {lvl['name']:<26} | {err_msg} ({elapsed:.3f}s)")
+            results.append({
+                "id": lvl["id"],
+                "name": lvl["name"],
+                "map": lvl["map"],
+                "moves": "",
+                "passed": False,
+                "message": err_msg,
+            })
             continue
         elapsed = time.perf_counter() - start
 
@@ -104,11 +117,23 @@ def main() -> None:
             passed += 1
             total_moves += len(moves)
         print(f"[{status}] {lvl['name']:<26} | {msg:<24} ({elapsed:.3f}s)")
+        results.append({
+            "id": lvl["id"],
+            "name": lvl["name"],
+            "map": lvl["map"],
+            "moves": moves if ok else "",
+            "passed": ok,
+            "message": msg,
+        })
 
     score = int(round((passed / total) * 100))
     print("-" * 60)
     print(f"총점: {score} / 100점  (통과: {passed}/{total}, 누적 이동 수: {total_moves})")
     print("=" * 60)
+
+    if "--no-visual" not in sys.argv:
+        out_path = play.launch_visualizer(results, score, passed)
+        print(f"시각화 플레이 실행: {out_path}")
 
 
 if __name__ == "__main__":

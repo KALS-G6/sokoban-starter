@@ -621,6 +621,22 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 """
 
 
+def launch_visualizer(results: list[dict], score: int, passed: int) -> str:
+    """채점 결과를 HTML 게임 그래픽 뷰어로 생성하고 브라우저에서 엽니다."""
+    payload = {
+        "score": score,
+        "passed": passed,
+        "levels": results,
+    }
+    html = HTML_TEMPLATE.replace("__DATA_JSON__", json.dumps(payload, ensure_ascii=False))
+    out_path = os.path.join(tempfile.gettempdir(), "sokoban_play_preview.html")
+    with open(out_path, "w", encoding="utf-8") as f:
+        f.write(html)
+
+    webbrowser.open(f"file:///{out_path.replace(os.sep, '/')}")
+    return out_path
+
+
 def main() -> None:
     results = []
     passed = 0
@@ -640,20 +656,9 @@ def main() -> None:
         })
 
     score = int(round(100 * passed / len(LEVELS)))
-    payload = {
-        "score": score,
-        "passed": passed,
-        "levels": results,
-    }
-
-    html = HTML_TEMPLATE.replace("__DATA_JSON__", json.dumps(payload, ensure_ascii=False))
-    out_path = os.path.join(tempfile.gettempdir(), "sokoban_play_preview.html")
-    with open(out_path, "w", encoding="utf-8") as f:
-        f.write(html)
-
+    out_path = launch_visualizer(results, score, passed)
     print(f"시각화 파일 생성 완료: {out_path}")
     print(f"현재 점수: {score} / 100점 ({passed}/{len(LEVELS)} 통과)")
-    webbrowser.open(f"file:///{out_path.replace(os.sep, '/')}")
 
 
 if __name__ == "__main__":
