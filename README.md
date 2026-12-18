@@ -10,6 +10,7 @@ Claude Code 101 (8강 CLAUDE.md / 6강 컨텍스트 관리 / 7강 코드 리뷰)
 - `levels.py`: 5단계 창고지기 퍼즐 맵 (**수정 금지**)
 - `grader.py`: 자동 채점기 (**수정 금지**)
 - `solver.py`: 풀이기 코드 (**실습에서 개선할 대상**)
+- `play.py`: 현재 `solver.py`의 풀이 결과를 게임 그래픽으로 재생 (`python play.py`)
 - `PROGRESS.md`: 회차별 점수·변경사항 기록 파일
 
 ## 3명 시작 전 3분 세팅
